@@ -32,6 +32,7 @@
   "audit.outside": "visual crosses the page edge (ends at {right}, {bottom}; the page is {width} x {height}): it is cut, or the page stretches when exported",
   "audit.hidden_filter": "hidden slicer with a saved selection: it filters the page and readers cannot see it",
   "audit.covered": "visual covered by another data visual: readers never see it",
+  "audit.no_alt_text": "{count} visible data visual(s) have no alt text: screen-reader users may miss their purpose",
   "audit.composed": "page drawn by hand ({reasons}): a migration should keep its body as designed (body: keep)",
   "audit.reason.grid": "many cards",
   "audit.reason.stack": "visuals stacked and switched",
