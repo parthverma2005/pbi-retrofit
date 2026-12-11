@@ -73,3 +73,43 @@ def test_cli(tmp_path, capsys):
     assert main(["audit", str(REPORT), "--json"]) == 1                           # problems: exit code 1
     data = json.loads(capsys.readouterr().out)
     assert {d["level"] for d in data} >= {"problem", "warning"}
+
+def test_no_alt_text_note(report_copy):
+    pages = report_copy / "Sales.Report" / "definition" / "pages"
+    found = audit(Project.open(report_copy))
+
+    findings = [
+        f for f in found
+        if f.code == "no_alt_text"
+    ]
+
+    # One finding per affected page, with a count.
+    assert findings
+    assert len(findings) == len({f.page for f in findings})
+    assert all(f.level == "note" for f in findings)
+    assert all(f.visual is None for f in findings)
+    assert all(f.detail and f.detail["count"] > 0 for f in findings)
+
+    # Hide a chart and verify it is no longer counted.
+    page = pages / "b0a3f9acf3bf6b156c14" / "visuals"
+    chart = page / "1c33eb7ab996e26bbb11" / "visual.json"
+    data = json.loads(chart.read_text(encoding="utf-8"))
+    data["isHidden"] = True
+    chart.write_text(json.dumps(data), encoding="utf-8")
+
+    updated = audit(Project.open(report_copy))
+    updated_findings = [
+        f for f in updated
+        if f.code == "no_alt_text"
+    ]
+
+    original_page = next(
+        f for f in findings
+        if f.page == "Overview"
+    )
+    updated_page = next(
+        f for f in updated_findings
+        if f.page == "Overview"
+    )
+
+    assert updated_page.detail["count"] == original_page.detail["count"] - 1

@@ -32,6 +32,7 @@
   "audit.outside": "visual passa da borda da página (termina em {right}, {bottom}; a página tem {width} x {height}): fica cortado, ou a página estica ao exportar",
   "audit.hidden_filter": "slicer oculto com seleção salva: filtra a página e quem lê não vê",
   "audit.covered": "visual coberto por outro visual de dados: quem lê nunca o vê",
+  "audit.no_alt_text": "{count} visuais de dados visíveis não têm texto alternativo: pessoas que usam leitores de tela podem não entender sua finalidade",
   "audit.composed": "página desenhada à mão ({reasons}): numa migração, o corpo deve ser mantido como está (body: keep)",
   "audit.reason.grid": "muitos cards",
   "audit.reason.stack": "visuais sobrepostos e alternados",

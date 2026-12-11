@@ -32,6 +32,7 @@ O código de saída é 1 quando há pelo menos um problema, então dá para usar
 
 | Código | Significado |
 | --- | --- |
+| `no_alt_text` | {count} gráficos, tabelas, matrizes ou cards visíveis não têm texto alternativo: pessoas que usam leitores de tela podem não entender sua finalidade |
 | `covered` | Visual de dados totalmente coberto por outro: quem lê nunca o vê |
 | `composed` | Página desenhada à mão (muitos cards, visuais sobrepostos, botões que abrem bookmarks): numa migração, o corpo deve ser mantido (`body: keep`) |
 | `theme` | Visuais tiram parte do conteúdo do tema (por exemplo, rótulos "valor (percentual)"): uma troca de tema os mudaria. O `migrate` os preserva |

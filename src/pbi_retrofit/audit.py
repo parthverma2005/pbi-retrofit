@@ -13,6 +13,7 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass
 
 from .core.aliases import kind, page_aliases
+from .core.expr import literal_value
 from .core.fit import card_shows_title_and_label, textbox_too_short
 from .core.project import Project
 from .inventory import _composed, _hidden_behind, _is_hidden
@@ -32,6 +33,23 @@ class Finding:
     page: str | None = None
     visual: str | None = None
     detail: dict | None = None
+
+def _has_alt_text(v: dict) -> bool:
+    """Return whether a visual has a non-empty literal alt-text description."""
+    general = (
+        v.get("visual", {})
+        .get("visualContainerObjects", {})
+        .get("general", [])
+    )
+    return any(
+        isinstance(entry, dict)
+        and isinstance(
+            value := literal_value(entry.get("properties", {}).get("altText")),
+            str,
+        )
+        and value.strip()
+        for entry in general
+    )
 
 
 def _slicer_has_selection(v: dict) -> bool:
@@ -57,6 +75,21 @@ def audit(project: Project) -> list[Finding]:
         out.append(Finding("problem", "ref", page, visual or None, {"detail": prob.detail}))
 
     for p in project.pages:
+
+        missing_alt_text = sum(
+            1
+            for v in p.visuals.values()
+            if "visual" in v
+            and not _is_hidden(p, v)
+            and kind(v) in ("chart", "table", "matrix", "card")
+            and not _has_alt_text(v)
+        )
+        if missing_alt_text:
+            out.append(Finding(
+                "note", "no_alt_text", p.display_name, None,
+                {"count": missing_alt_text},
+            ))
+
         width, height = float(p.meta.get("width") or 1280), float(p.meta.get("height") or 720)
         for v in p.visuals.values():
             if "visual" not in v:
@@ -82,6 +115,7 @@ def audit(project: Project) -> list[Finding]:
         reasons = _composed(p, sorted(p.visuals.values(), key=lambda v: p.absolute(v)[1]))
         if reasons and p.meta.get("type") != "Tooltip":
             out.append(Finding("note", "composed", p.display_name, None, {"reasons": reasons}))
+
 
     broken = {f.page for f in out if f.level == "problem" and f.page}
     for name in orphan_bookmarks(project):
